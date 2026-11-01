@@ -1,8 +1,6 @@
-# Add, edit, and remove task givers
+# Task givers and categories
 
-[Wiki home](Home) · [Tasks](Tasks) · [Rewards](Rewards)
-
-A task giver is a guild shown on the board and in the Task Journal. Its JSON connects reputation, task categories, and reward pools. A category groups templates under that giver; it is not a separate NPC or structure.
+A task giver is a guild on the board and journal. It connects reputation, categories, and reward pools. Adding one does not create an NPC, villager profession, or village building.
 
 ## Add a task giver
 
@@ -43,15 +41,19 @@ Create `config/taskbound/data/mytasks/task_givers/watch.json`:
     "15": "Captain",
     "20": "Commander"
   },
-  "category_ids": ["mytasks:watch/starter"],
-  "reward_pool_ids": ["mytasks:watch"],
+  "category_ids": [
+    "mytasks:watch/starter"
+  ],
+  "reward_pool_ids": [
+    "mytasks:watch"
+  ],
   "reward_multiplier": 1.0,
   "enabled": true,
   "icon_item": "minecraft:shield"
 }
 ```
 
-Create its category below, the [Zombie Patrol template](Tasks#add-a-task), and the [item reward](Rewards#add-an-item-reward) before reloading. Display and rank names may be literal text or translation keys. `icon_item` is a registered item ID. Adding a giver does not create a new villager profession or village building.
+Create the category below, [Zombie Patrol](https://github.com/VoidAnomaly/Taskbound/wiki/Tasks#add-a-task), and its [reward entry](https://github.com/VoidAnomaly/Taskbound/wiki/Rewards#add-an-item-reward) before reloading. Display and rank names may be plain text or translation keys. `icon_item` must be a registered item ID.
 
 ## Add a category
 
@@ -67,44 +69,44 @@ Create `config/taskbound/data/mytasks/task_categories/watch/starter.json`:
   "soft_boost_after": 3,
   "recency_boost_per_miss": 0.2,
   "guarantee_after": 8,
-  "template_ids": ["mytasks:watch/zombie_patrol"],
+  "template_ids": [
+    "mytasks:watch/zombie_patrol"
+  ],
   "required_capabilities": [],
   "new_unlock_weight_multiplier": 2.0,
   "new_unlock_boost_draws": 3
 }
 ```
 
-The references must agree in both directions: giver `category_ids` includes the category, category `giver_id` names that giver, category `template_ids` includes each task, and each template `category_id` names that category. Category and template IDs must not be repeated within their lists.
+References must agree both ways: the giver lists the category; its `giver_id` points back; the category lists each template; and each template points back with `category_id`. Do not repeat IDs in these lists. Every category needs at least one template.
 
-Every category needs at least one template. To add another category to an existing giver, create the category and its templates, then add its ID to the giver's `category_ids`.
-
-| Setting | Effect |
+| Setting | Meaning |
 | --- | --- |
-| `minimum_reputation_level` | Level required to select this category. Its templates can require higher levels. |
-| `maximum_reputation_level` | Last eligible level, or `null` to keep earlier tasks available. |
-| `base_weight` | Relative selection weight among eligible categories; must be positive. |
-| `soft_boost_after` | Number of eligible missed selections before the recency boost begins. |
-| `recency_boost_per_miss` | Added weight factor per further miss; `0` disables that boost. |
-| `guarantee_after` | Positive number of eligible misses before this category is due for guaranteed selection. |
-| `new_unlock_weight_multiplier` | Positive weight multiplier during the initial unlock boost. |
-| `new_unlock_boost_draws` | Number of boosted draws; `0` disables the unlock boost. |
+| `minimum_reputation_level` | Required guild level; templates may require higher levels |
+| `maximum_reputation_level` | Last eligible level, or `null` to retain the category |
+| `base_weight` | Positive relative selection weight |
+| `soft_boost_after` | Eligible missed selections before a recency boost starts |
+| `recency_boost_per_miss` | Additional weight factor per further miss; 0 disables it |
+| `guarantee_after` | Positive eligible-miss count at which the category is due for selection |
+| `new_unlock_weight_multiplier` | Positive multiplier during the initial unlock boost |
+| `new_unlock_boost_draws` | How many boosted draws; 0 disables the boost |
 
-## Change reputation and rewards
+## Change progression and payouts
 
-Thresholds are total accumulated reputation points, not the extra points needed after the previous level. Start level 1 at zero and use strictly increasing point values. The example retains the default levels 1–20. Changing thresholds recalculates a player's level from their existing points; it does not reset their saved reputation.
+Reputation thresholds are total accumulated points. Start level 1 at zero and use strictly increasing values. Changing thresholds recalculates levels from existing points; it does not reset the points. `rank_names` controls milestone titles.
 
-`rank_names` changes the titles shown at rank milestones. `reward_pool_ids` selects pools from the reward files; it does not list individual reward IDs. An empty `reward_pool_ids` array allows **all pools**, so use explicit pool IDs for predictable payouts. `reward_multiplier` scales the reward budget and must be zero or positive; zero removes the item-selection budget, while the task's normal reputation reward remains separate.
+`reward_pool_ids` selects pools, not individual reward IDs. An empty array allows all pools. `reward_multiplier` scales the item-selection budget and must be zero or positive. Zero removes that budget but does not remove the task's separate base reputation reward.
 
-Intermediate levels 2–4, 6–9, 11–14, and 16–19 each add one available offer automatically. This starts at three offers at level 1, four at level 2, and reaches eighteen. The eligible task catalog can limit how many distinct offers actually appear. Active-task capacity is separate. Adding or removing a [level gift](Rewards#intermediate-reputation-gifts) does not change offer capacity.
+Intermediate levels add offers automatically as shown in [Guilds and reputation](https://github.com/VoidAnomaly/Taskbound/wiki/Guilds-and-Reputation). These offer increases are independent of level gifts and active-task capacity.
 
 ## Disable or remove a task giver
 
-To temporarily hide a guild, change its giver JSON to `"enabled": false` and reload. Keep its category/template references valid; disabled givers are still parsed and their references are checked.
+To hide a guild temporarily, set `enabled` to `false` and reload. Keep its category/template references valid: disabled files are still checked.
 
-To remove a guild entirely, remove its giver JSON and reload. Taskbound omits that absent giver's categories, their templates, and its level gifts from the active definitions. Their files can remain on disk, allowing you to restore the giver later. You do **not** need to delete every associated file just to remove the guild. Reward pool files are shared resources and are not automatically deleted.
+To remove it entirely, remove its giver JSON and reload. Its categories, templates, and level gifts are omitted from the active definitions while it is absent; their files can remain for later restoration. Shared reward files are not automatically removed.
 
-Accepted tasks remain saved and can still progress after the giver is removed. The journal can display them. To claim or abandon a specific task, open a Task Board, choose **Active**, and click the selected guild again to show **All active tasks**. When no givers remain, the board opens this all-active view automatically. Saved payouts and banked reputation remain available, including if the giver is restored later. Player commands are not required.
+Accepted tasks and saved payouts remain. At a board, select **Active**, then click the selected guild again to show **All active tasks** and reach work from a removed giver. If no guilds remain, this view opens automatically. Reputation remains saved if the giver is restored.
 
-Check datapack overrides too: deleting only a config file will not remove a giver still defined in an enabled datapack, and removing only an override can expose the underlying config file. A wholly empty giver catalog is valid; the board reports that no guilds are enabled while the journal remains usable.
+Check datapacks as well. Deleting a config file does not remove a giver supplied by a datapack; deleting an override can reveal the underlying config giver. To hide an underlying giver through a datapack, override its definition with `enabled: false` and valid references.
 
-To remove only one category, remove its ID from the giver's `category_ids`, remove the category file, and remove templates that belong to it. Save the whole change before reloading. Keep all references for remaining givers and categories valid.
+To remove only a category, unlink it from the giver, remove its category file and templates, and save the full change before reloading.

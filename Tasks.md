@@ -1,30 +1,27 @@
 # Add, edit, and remove tasks
 
-[Wiki home](Home) · [Task givers](Task-Givers) · [Rewards](Rewards)
-
-A task template defines the work. Its category determines where it can be offered, and its giver's reward pools supply the payout. Edit files under `config/taskbound/data/<namespace>/task_templates/`.
+A task template defines the work. A category controls where it is offered, and the giver's reward pools supply its payout. Use `config/taskbound/data/<namespace>/task_templates/`.
 
 ## Edit an existing task
 
-Find its template in `config/taskbound/data/taskbound/task_templates/`. For example, Hunter's Pest Control task is `hunter/catalog/1_01_pest_control.json`.
+The default Hunter task **Pest Control** is `taskbound/task_templates/hunter/catalog/1_01_pest_control.json` under `config/taskbound/data/`.
 
 | Change | Field |
 | --- | --- |
-| Required amount | Each objective's `parameters.required_count`. Use a positive integer. |
-| Target | The objective-specific parameter, such as `entity`, `item`, or `block`. |
-| Description | Template `description`: optional non-blank plain text, shown literally. |
-| Title | Template `title`: optional non-blank plain text. An existing variant `conditions.title` override takes precedence. |
-| Timer | Optional template `time_limit_ticks`: positive integer, 1200 ticks per minute. Omit for untimed. |
-| Unlock level | Template `minimum_reputation_level`; its category must also be unlocked. |
-| Last eligible level | `maximum_reputation_level`; use `null` for no upper limit. |
-| Relative frequency | Template `base_weight`, or variant `weight` when choosing among variants. |
-| Difficulty and payout budget | `base_difficulty` plus `difficulty_components`, then the giver's `reward_multiplier`. |
+| Title and description | Template `title` and `description` |
+| Required quantity | Objective `parameters.required_count`, a positive integer |
+| Target | Type-specific `entity`, `item`, `block`, or other supported parameter |
+| Timer | Template `time_limit_ticks`; omit for untimed, use a positive integer for timed |
+| Unlock level | `minimum_reputation_level`; the category must also be unlocked |
+| Last eligible level | `maximum_reputation_level`, or `null` for no upper limit |
+| Relative chance | Template `base_weight` or variant `weight` |
+| Effort and reward budget | `base_difficulty`, difficulty components, and the giver's reward multiplier |
 
-Every shipped template includes editable `title` and `description` beside its objectives. These fields are literal server-provided text, so no client resource pack is needed. Keep the required `display_text` field as the 1.0 fallback. Omit optional fields to use that fallback; empty strings, nulls and non-string values are invalid.
+Descriptions are written text, not generated from objective counts. When changing requirements, update the text and difficulty too. New offers use the changes; accepted tasks keep their saved requirements and rewards.
 
-Title precedence is the existing variant `conditions.title` override (translated as before), then template `title` (literal), then the title derived from `display_text`. Description uses template `description` (literal), otherwise `display_text` (translated as before). For per-client translations, omit the literal fields and use language keys.
+The shipped templates contain plain-text `title` and `description`. Keep the required `display_text` field. Omit optional text fields to use their translation fallback; do not use null, blank, or non-string values. An existing variant `conditions.title` override takes priority over template `title`.
 
-Changing an objective count or condition does not rewrite the description or difficulty. Keep all three consistent. New offers snapshot the text; already accepted tasks keep their saved text and requirements. Original 1.0 tasks without the new fields still use their language keys.
+For multi-step text, use one `• ` bullet per objective, in objective order, separated by `\n` inside the JSON string. When action-bullet count matches objective count, completed bullets become checkmarks. Put shared restrictions on separate unbulleted lines. The objective counts remain the authoritative progress display.
 
 ## Add a task
 
@@ -41,7 +38,9 @@ Create `config/taskbound/data/mytasks/task_templates/watch/zombie_patrol.json`:
   "display_text": "Defeat five zombies to help protect the village.",
   "title": "Zombie Patrol",
   "description": "Defeat 5 zombies to help protect the village.",
-  "required_capabilities": ["minecraft:kill_entity"],
+  "required_capabilities": [
+    "minecraft:kill_entity"
+  ],
   "variants": [
     {
       "id": "mytasks:watch/zombie_patrol/standard",
@@ -54,7 +53,9 @@ Create `config/taskbound/data/mytasks/task_templates/watch/zombie_patrol.json`:
             "entity": "minecraft:zombie"
           },
           "difficulty_components": [],
-          "required_capabilities": ["minecraft:kill_entity"]
+          "required_capabilities": [
+            "minecraft:kill_entity"
+          ]
         }
       ],
       "conditions": {
@@ -67,69 +68,40 @@ Create `config/taskbound/data/mytasks/task_templates/watch/zombie_patrol.json`:
 }
 ```
 
-Add `mytasks:watch/zombie_patrol` to the category's `template_ids`. The [starter category](Task-Givers#add-a-category) already contains that reference. Use the remaining [example files](Home#add-a-complete-example) to make this task available through its own giver.
+Create the [giver and category](https://github.com/VoidAnomaly/Taskbound/wiki/Task-Givers) and [reward](https://github.com/VoidAnomaly/Taskbound/wiki/Rewards#add-an-item-reward) from the shared example before reloading. The category's `template_ids` must include this task, and the template's `category_id` must point back to that category.
 
-Keep `source_catalog_id` on new vanilla-event tasks. It identifies the source definition and enables validation of supported objective parameters and conditions. It can be the same ID as your new template; it does not require another file. Capability names advertise implemented event support; changing them does not implement a new objective type.
+Keep `source_catalog_id` on vanilla-event tasks; for custom tasks it can equal the template ID and does not require another file. Use `minecraft:<objective_type>` capabilities matching the objectives. Adding a capability name cannot add a new mechanic by itself. See the [objective reference](https://github.com/VoidAnomaly/Taskbound/wiki/Objective-Reference).
 
-For another variant, duplicate the variant object, give it a unique `id`, and change its objectives and `weight`. One variant is selected when the task is generated. Multiple objectives within that selected variant must all be completed.
+Each variant has its own unique ID, positive selection weight, and objectives. One variant is selected per generated task; all of that variant's objectives must finish. There is no template-level fixed `rewards` array: use [reward entries and pools](https://github.com/VoidAnomaly/Taskbound/wiki/Rewards).
 
-## Supported vanilla objective types
+## Timers and phases
 
-Use the capability `minecraft:<type>` for each of these types. Every objective needs `required_count`; an objective field named `count` is unsupported. These are the supported vanilla-event types for new tasks:
+Set `time_limit_ticks` to a positive integer. **1200 ticks = one minute** at normal server speed; `18000` is fifteen minutes. Omit the field for untimed tasks. Zero, null, and fractional values are invalid. Timing starts on acceptance and includes any final hand-in.
 
-| Type | Target parameters | What counts |
-| --- | --- | --- |
-| `kill_entity` | `entity`, `entity_tag`, or `hostile_only: true` | Credited kills. Optional `method: "melee"`. |
-| `catch_item` | `fish_item` or `fish_item_tag` | Items obtained through fishing loot. |
-| `craft_item` | `item` | Manually crafted output units. |
-| `gather_block` | `block` | Directly broken original blocks. |
-| `harvest_crop` | `block` | Mature `minecraft:wheat` or `minecraft:cocoa`. |
-| `enchant_item` | `item` | Enchanting; optional `method: "table"` or `"anvil"`, `required_enchantment`, and `minimum_enchantment_level`. |
-| `challenge_action` | `action` | `shield_block`, `shield_block_skeleton_arrows`, `shield_block_piglin`, or `bow_hit_on_hostile`. |
+In the selected variant's `conditions`, use:
 
-IDs must name resources present on the server. A tag parameter takes a resource ID such as `minecraft:logs`, without a leading `#`. Tags, recipes, and loot tables belong in normal datapacks, not the five config definition directories.
-
-Optional objective context includes `required_dimension`, `required_biome`, `required_biome_tag`, `required_time` (`day` or `night`), `required_weather` (`rain`, `snow`, `clear`, or `thunder`), `min_y`, and `max_y`. Put these inside that objective's `parameters`, not the variant's `conditions`. See [the condition reference](Datapacks#supported-objectives-and-conditions) for equipment, effect, and structure predicates. Fishing equipment provenance and other deferred tracking mechanisms cannot be enabled just by adding parameters.
-
-Variant `conditions` can additionally contain:
-
-| Field | Meaning |
+| Field | Effect |
 | --- | --- |
-| `one_time: true` | Cannot be offered again after that player claims it. |
-| `objective_order: "strict"` | Complete the objectives in their listed order. |
-| `no_death: true` | Do not die before claiming the reward. |
-| `reset_on_death: true` | Death resets progress. |
-| `cooldown_ticks: 24000` | Override the cooldown after claiming this template; 20 ticks is normally one second. |
+| `one_time: true` | No more offers after a successful claim |
+| `objective_order: "strict"` | Complete objectives one at a time in listed order |
+| `objective_stages: [0, 0, 1, 1]` | Finish both phase-0 objectives before either phase-1 objective |
+| `no_death: true` | Do not die before claiming |
+| `reset_on_death: true` | Death resets progress |
+| `cooldown_ticks: 24000` | Override the same-template cooldown after claim |
 
-There is no template-level fixed `rewards` array. Tune [reward entries and pools](REWARDS.md), difficulty, and the giver's multiplier to change payouts.
+Do not combine `objective_order` and `objective_stages`. A stage array needs one integer per objective, must start at zero, be nondecreasing, and rise by at most one between adjacent entries.
 
 ## Item hand-ins
 
-Use `hand_in_item` with an `item` ID and `required_count` to request supplies. Basic hand-ins accept stockpiled or automated items. Optional potion, enchantment, and production-mark requirements are described in the [production objective reference](Production-Objectives#consumptive-submission-hand_in_item).
+Use `hand_in_item`, an `item` ID, and `required_count`. Plain hand-ins can use existing supplies. Potion, enchantment, and task-produced-item restrictions are available in the [objective reference](https://github.com/VoidAnomaly/Taskbound/wiki/Objective-Reference#production-and-hand-ins).
 
-After completing the other objectives, the player selects **Hand in** at a Task Board. A native inventory popup lets them click, drag, or shift-click the exact stacks into matching request slots, then press **Confirm**. Items elsewhere in their inventory are not selected or consumed automatically. This lets players keep a particular renamed or enchanted stack and submit another eligible one.
-
-The server checks the deposited supplies and task conditions before consuming them or granting rewards. **Cancel**, Escape, or closing returns deposits and the cursor stack using vanilla inventory handling; full-inventory overflow drops nearby, and death or disconnection follows vanilla's drop behavior. An expired or invalid task cannot be confirmed. Opening the popup does not pause a task timer.
-
-All hand-ins are submitted together after the other work is complete; place them in the final phase of an ordered task. Limit the combined requirements to **36 simultaneous stacks**, counting each objective separately at its item's normal maximum stack size. For example, 130 wheat uses 3 slots and 2 unstackable swords use 2 slots. A task exceeding that limit cannot open the hand-in popup. Reduce its requirements or split it into separate tasks.
+Put hand-ins in the final phase, after other objectives. They are submitted together in the board's inventory popup. Combined requirements must fit **36 simultaneous stacks**, counting each objective separately at its item's normal stack size. For example, 130 wheat needs three slots and two unstackable swords need two. Larger requirements cannot open the popup; reduce the amounts or split the task.
 
 ## Remove a task
 
-1. Remove its ID from its category's `template_ids`.
-2. Remove the template JSON from every active config/datapack source that supplies it.
-3. If it was the category's last template, remove that category JSON too, and remove the category ID from the giver's `category_ids`. Categories cannot have an empty `template_ids` list.
-4. Reload once after all related changes are saved.
+1. Remove its ID from the category's `template_ids`.
+2. Remove the template file from all active config/datapack sources that supply it.
+3. If it was the category's last task, remove that category too and unlink it from the giver. An empty `template_ids` list is invalid.
+4. Save all related changes and reload once.
 
-Live references to missing templates remain validation errors; deleting only the template is incomplete. Removing or editing a template does not rewrite tasks players have already accepted. Those retain their saved requirements and rewards.
-
-To remove a whole guild, follow [the giver removal instructions](Task-Givers#disable-or-remove-a-task-giver); you do not need to unlink every child file individually.
-
-## Test the result
-
-After a successful reload, obtain a new offer and perform its actual objective. For the example, use `/taskbound debug offers @s mytasks:watch` to refresh that giver's available offers, then accept Zombie Patrol from the board and defeat five zombies.
-
-For a targeted inspection, `/taskbound debug assign @s mytasks:watch mytasks:watch/zombie_patrol` creates an accepted instance and `/taskbound debug inspect @s` shows player state. Assignment bypasses normal offer selection, so use the normal offer list to verify unlock levels, availability, and repeat restrictions. `/taskbound debug complete` bypasses gameplay progress and is only a claim-path check.
-
-See [timers and grouped phases](Datapacks#timers-and-grouped-phases) and the [production](Production-Objectivs), [world](World-Objectives), and [encounter](Encounter-Objectives) guides for the new objective types.
-
-Multi-step descriptions can use one `• ` bullet line per objective, in objective order. Separate lines with `\n` inside JSON strings. When the number of action bullets matches the objective count, the board and journal replace completed bullets with checkmarks; unbulleted shared rules remain ordinary text. The Objectives section always uses the server-reported counts.
+Deleting only a referenced template leaves an invalid catalog. Accepted tasks retain their saved work and payouts after removal. For removing a whole guild, use the [giver removal steps](https://github.com/VoidAnomaly/Taskbound/wiki/Task-Givers#disable-or-remove-a-task-giver).
