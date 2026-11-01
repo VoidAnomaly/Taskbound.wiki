@@ -2,10 +2,10 @@
 
 Use these guides to customize tasks without rebuilding the mod:
 
-- [Tasks](TASKS.md): change objectives, add tasks, and remove tasks cleanly.
-- [Task givers and categories](TASK_GIVERS.md): add a guild, change its progression, or remove it.
-- [Rewards](REWARDS.md): tune task payouts and intermediate reputation gifts.
-- [Datapack reference](../DATAPACKS.md): world overrides and additional conditions.
+- [Tasks](Tasks): change objectives, add tasks, and remove tasks cleanly.
+- [Task givers and categories](Task-Givers): add a guild, change its progression, or remove it.
+- [Rewards](Rewards): tune task payouts and intermediate reputation gifts.
+- [Datapack reference](Datapacks): world overrides and additional conditions.
 
 ## Find the editable files
 
@@ -50,12 +50,12 @@ The guides use one shared example: a **Village Watch** giver that asks the playe
 
 | File | Example |
 | --- | --- |
-| `task_givers/watch.json` | [Village Watch giver](TASK_GIVERS.md#add-a-task-giver) |
-| `task_categories/watch/starter.json` | [Starter category](TASK_GIVERS.md#add-a-category) |
-| `task_templates/watch/zombie_patrol.json` | [Zombie Patrol task](TASKS.md#add-a-task) |
-| `rewards/watch/emeralds.json` | [Two-emerald reward](REWARDS.md#add-an-item-reward) |
+| `task_givers/watch.json` | [Village Watch giver](Task-Givers#add-a-task-giver) |
+| `task_categories/watch/starter.json` | [Starter category](Task-Givers#add-a-category) |
+| `task_templates/watch/zombie_patrol.json` | [Zombie Patrol task](Tasks#add-a-task) |
+| `rewards/watch/emeralds.json` | [Two-emerald reward](Rewards#add-an-item-reward) |
 
-The [level gift example](REWARDS.md#intermediate-reputation-gifts) is optional. The example uses literal `title` and `description` fields, so no translation file is needed. It contains only one task; add more templates to provide a larger offer list.
+The [level gift example](Rewards#intermediate-reputation-gifts) is optional. The example uses literal `title` and `description` fields, so no translation file is needed. It contains only one task; add more templates to provide a larger offer list.
 
 For a quick operator check, run `/taskbound debug offers @s mytasks:watch`, then inspect the Village Watch tab at a board. Accept the task, defeat five zombies, and claim its reward. Debug assignment and completion commands are useful for inspection, but do not prove that normal offer eligibility or gameplay progress works.
 
@@ -63,12 +63,12 @@ For a quick operator check, run `/taskbound debug offers @s mytasks:watch`, then
 
 Keep `.initialized`. It tells Taskbound that the initial catalog has already been generated, so intentionally deleted definitions stay deleted. Editing the seed files in the mod JAR is unnecessary and does not change an already initialized configuration.
 
-Use the current `task_givers`, `task_categories`, `task_templates` and `rewards` folders. Earlier development formats are unsupported; see the [compatibility policy](../DEVELOPMENT.md#compatibility-policy).
+Use the current `task_givers`, `task_categories`, `task_templates` and `rewards` folders.
 
 To restore missing defaults, stop the server, back up `config/taskbound`, remove only `.initialized`, and start again. Existing files are preserved. To reset every default, move the entire backed-up `config/taskbound` folder out of `config` before starting again. Both operations intentionally restore content that you may have removed.
 
 ## Use a datapack for one world
 
-A world datapack uses the same `data/<namespace>/<definition folder>/...json` layout plus a `pack.mcmeta`. Enabled datapacks override config definitions with the same ID; they replace whole definitions rather than merging fields. Use the documented `task_*` and `rewards` directories. See [installing an override](../DATAPACKS.md#install-an-override).
+A world datapack uses the same `data/<namespace>/<definition folder>/...json` layout plus a `pack.mcmeta`. Enabled datapacks override config definitions with the same ID; they replace whole definitions rather than merging fields. Use the documented `task_*` and `rewards` directories. See [installing an override](Datapacks#install-an-override).
 
 If an edit appears to have no effect, check for a datapack override and check whether you are viewing an already accepted task. Deleting an override can reveal the config definition underneath it. To remove a giver supplied by an underlying configuration, override it with `"enabled": false`, or remove its underlying definition too.
