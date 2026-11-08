@@ -1,4 +1,4 @@
-**[Taskbound 1.0.0](https://github.com/VoidAnomaly/Taskbound/wiki/Home)**
+**[Taskbound 1.1.0](https://github.com/VoidAnomaly/Taskbound/wiki/Home)**
 
 **Playing**
 
@@ -6,7 +6,8 @@
 - [Board and journal](https://github.com/VoidAnomaly/Taskbound/wiki/Board-and-Journal)
 - [Guilds and reputation](https://github.com/VoidAnomaly/Taskbound/wiki/Guilds-and-Reputation)
 - [Task types and rules](https://github.com/VoidAnomaly/Taskbound/wiki/Task-Types)
-- [All 180 tasks](https://github.com/VoidAnomaly/Taskbound/wiki/Task-Catalog)
+- [Task catalogs](https://github.com/VoidAnomaly/Taskbound/wiki/Task-Catalog)
+- [1.1.0 changelog](https://github.com/VoidAnomaly/Taskbound/wiki/Changelog)
 - [Troubleshooting](https://github.com/VoidAnomaly/Taskbound/wiki/Troubleshooting)
 
 **Customizing**

@@ -1,15 +1,18 @@
 # Guilds and reputation
 
-The default guilds are **Hunter, Angler, Wizard, Gathering, Crafting, and Challenges**. Each has 30 tasks across five tiers and its own reputation. Claim tasks to earn reputation with their guild.
+The default guilds are **Hunter, Angler, Wizard, Farmer, Crafting, Challenges, and Porter**. Each has 30 tasks across five tiers and its own reputation. Farmer uses an iron hoe icon. Claim tasks to earn reputation with their guild.
 
 | Guild | Main activities |
 | --- | --- |
 | Hunter | Defeating mobs, weapon restrictions, and combat sequences |
-| Angler | Fishing, specific catches, conditions, and rod requirements |
+| Angler | Vanilla fishing, or the Starcatcher replacement catalog when installed |
 | Wizard | Enchanting, brewing, potion requirements, and item production |
-| Gathering | Mining, harvesting, natural sources, and structure conditions |
+| Farmer | Crops, food, distinct farm animals, breeding and smoke-safe hive harvesting |
 | Crafting | Personal crafting, placing task-made blocks, and machine activation |
 | Challenges | Movement, combat actions, Trial Spawners, and encounter rules |
+| Porter | Assigned deliveries, collections, receipts, fragile cargo and multi-stop routes |
+
+Farmer keeps the released `taskbound:gathering` guild ID, so existing Gathering reputation and level-gift claims carry over. Old accepted Gathering tasks remain valid; new offers use the Farmer catalog. Installing Farmer's Delight replaces 15 tasks, and installing Starcatcher replaces all 30 Angler tasks. Equivalent replacement finales share completion history, preventing a second reward by swapping mods.
 
 ## Unlock levels
 

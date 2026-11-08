@@ -1,5 +1,7 @@
 # Add, edit, and remove tasks
 
+Looking for the task list? The [full task catalog](https://github.com/VoidAnomaly/Taskbound/wiki/Task-Catalog) lists each task's objectives, tier, timer and reward information. This page explains how to customize those tasks.
+
 A task template defines the work. A category controls where it is offered, and the giver's reward pools supply its payout. Use `config/taskbound/data/<namespace>/task_templates/`.
 
 ## Edit an existing task
@@ -16,8 +18,11 @@ The default Hunter task **Pest Control** is `taskbound/task_templates/hunter/cat
 | Last eligible level | `maximum_reputation_level`, or `null` for no upper limit |
 | Relative chance | Template `base_weight` or variant `weight` |
 | Effort and reward budget | `base_difficulty`, difficulty components, and the giver's reward multiplier |
+| Explicit currency payout | Variant `conditions.currency_reward`; new Farmer, Starcatcher and Porter templates use it |
 
 Descriptions are written text, not generated from objective counts. When changing requirements, update the text and difficulty too. New offers use the changes; accepted tasks keep their saved requirements and rewards.
+
+Since 1.1.0, kill tasks can select exact damage types or damage tags, including explosion-only kills. See [damage requirements and modded weapons](https://github.com/VoidAnomaly/Taskbound/wiki/Objective-Reference#damage-requirements-110) for a copyable objective and attribution rules.
 
 The shipped templates contain plain-text `title` and `description`. Keep the required `display_text` field. Omit optional text fields to use their translation fallback; do not use null, blank, or non-string values. An existing variant `conditions.title` override takes priority over template `title`.
 
@@ -70,9 +75,9 @@ Create `config/taskbound/data/mytasks/task_templates/watch/zombie_patrol.json`:
 
 Create the [giver and category](https://github.com/VoidAnomaly/Taskbound/wiki/Task-Givers) and [reward](https://github.com/VoidAnomaly/Taskbound/wiki/Rewards#add-an-item-reward) from the shared example before reloading. The category's `template_ids` must include this task, and the template's `category_id` must point back to that category.
 
-Keep `source_catalog_id` on vanilla-event tasks; for custom tasks it can equal the template ID and does not require another file. Use `minecraft:<objective_type>` capabilities matching the objectives. Adding a capability name cannot add a new mechanic by itself. See the [objective reference](https://github.com/VoidAnomaly/Taskbound/wiki/Objective-Reference).
+Keep `source_catalog_id` on vanilla-event tasks; for custom tasks it can equal the template ID and does not require another file. Use capabilities matching the objectives: normally `minecraft:<objective_type>`; Starcatcher uses `starcatcher:catch`. Adding a capability name cannot add a new mechanic by itself. See the [objective reference](https://github.com/VoidAnomaly/Taskbound/wiki/Objective-Reference).
 
-Each variant has its own unique ID, positive selection weight, and objectives. One variant is selected per generated task; all of that variant's objectives must finish. There is no template-level fixed `rewards` array: use [reward entries and pools](https://github.com/VoidAnomaly/Taskbound/wiki/Rewards).
+Each variant has its own unique ID, positive selection weight, and objectives. One variant is selected per generated task; all of that variant's objectives must finish. There is no template-level fixed `rewards` array: use variant `conditions.currency_reward` for a fixed currency payment, or [reward entries and pools](https://github.com/VoidAnomaly/Taskbound/wiki/Rewards).
 
 ## Timers and phases
 
@@ -93,9 +98,9 @@ Do not combine `objective_order` and `objective_stages`. A stage array needs one
 
 ## Item hand-ins
 
-Use `hand_in_item`, an `item` ID, and `required_count`. Plain hand-ins can use existing supplies. Potion, enchantment, and task-produced-item restrictions are available in the [objective reference](https://github.com/VoidAnomaly/Taskbound/wiki/Objective-Reference#production-and-hand-ins).
+Use `hand_in_item`, exactly one of `item` or `item_tag`, and `required_count`. Plain hand-ins can use existing supplies. Potion, enchantment, and task-produced-item restrictions are available in the [objective reference](https://github.com/VoidAnomaly/Taskbound/wiki/Objective-Reference#production-and-hand-ins).
 
-Put hand-ins in the final phase, after other objectives. They are submitted together in the board's inventory popup. Combined requirements must fit **36 simultaneous stacks**, counting each objective separately at its item's normal stack size. For example, 130 wheat needs three slots and two unstackable swords need two. Larger requirements cannot open the popup; reduce the amounts or split the task.
+Put hand-ins in the final phase, after other objectives. They are submitted together in the board's inventory popup. Combined requirements must fit **36 simultaneous stacks**. Tagged hand-ins accept mixed matching stacks, such as several wool colors, and show the remaining total; fill only enough to meet the requirement. Count ordinary item requests at their normal stack size. For example, 130 wheat needs three slots and two unstackable swords need two. Larger requirements cannot open the popup; reduce the amounts or split the task.
 
 ## Remove a task
 

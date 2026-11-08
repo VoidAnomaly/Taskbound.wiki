@@ -36,6 +36,14 @@ Difficulty also supplies base guild reputation: scores **0-14 / 15-29 / 30-49 / 
 
 The default pool uses larger currency bundles at higher difficulty, plus occasional diamond or netherite-scrap rewards in eligible bands. At default multiplier 1.0, scores **110-149** have a guaranteed 128-currency payout and scores **150+** have 192. Custom pools, multipliers, or conversion rates change the result. The selected task shows the actual saved payout.
 
+## Explicit catalog payments in 1.1.0
+
+New Farmer, Starcatcher and Porter templates set variant `conditions.currency_reward` to a positive integer payment in emerald-equivalent units. This replaces the random pool payout for that task, while normal reputation still comes from difficulty. Currency conversion and the giver's `reward_multiplier` apply afterward. Ordinary templates without the field continue using pools.
+
+Porter can also set `currency_per_1024_blocks`. The generated horizontal route distance adds that amount for each complete 1,024 blocks, capped at 8,192 counted blocks. Return legs count when required. Cross-dimension routes use their explicit stage/risk payment and do not multiply arbitrary Nether or End coordinates. The final scaled explicit payment must be 1–4,096 units.
+
+Edit these conditions to balance the new catalog; editing only the shared reward pool will not change its explicit payments. Offers show the saved final payout before acceptance.
+
 ## Add an item reward
 
 Create `config/taskbound/data/mytasks/rewards/watch/emeralds.json`:
@@ -83,7 +91,7 @@ Keep an affordable tangible entry for each intended difficulty range. Expensive 
 
 To edit a reward, change its file and reload. To remove one, remove it from every config/datapack source that supplies it and reload; no pool list needs unlinking. Accepted payouts remain saved.
 
-Experience entries use type `EXPERIENCE` and a payload such as `{"experience_points": 20}`. Extra reputation uses `REPUTATION` and `{"points": 2}`; optional `giver` selects another giver. Use `tangible: false` for these, alongside affordable item rewards. Do not use `LOOT_TABLE` or `CALLBACK`: they have no built-in payout handler in 1.0.0.
+Experience entries use type `EXPERIENCE` and a payload such as `{"experience_points": 20}`. Extra reputation uses `REPUTATION` and `{"points": 2}`; optional `giver` selects another giver. Use `tangible: false` for these, alongside affordable item rewards. Do not use `LOOT_TABLE` or `CALLBACK`: they have no built-in payout handler in 1.1.0.
 
 ## Intermediate reputation gifts
 

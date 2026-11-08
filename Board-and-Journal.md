@@ -32,6 +32,8 @@ The journal's reputation view is for reference. Claim level gifts from the board
 3. Click, drag, or shift-click eligible stacks into the request slots. Select the particular named, enchanted, or ordinary items you want to give up.
 4. Check every requested item and press **Confirm**.
 
+Tagged requests can accept mixed matching items, such as different wool colors. Supply the displayed total; you do not need to fill every extra available slot.
+
 Only deposited items are selected for consumption. An otherwise eligible stack elsewhere in your inventory is not taken automatically. Requirements for potion type, enchantments, or items produced during this particular task still apply.
 
 Cancel, Escape, or closing the popup returns deposited items through normal inventory handling. If there is no room, overflow drops nearby. Opening this screen does **not** pause a timer, and expired tasks cannot be confirmed.
@@ -39,5 +41,7 @@ Cancel, Escape, or closing the popup returns deposited items through normal inve
 ## Claim rewards
 
 Complete the objectives and claim at a board. Hand-ins require confirmed submission before the task can finish. A completed timed task stops its timer, so you can claim later. Some survival restrictions continue until the claim; follow the task's stated rules.
+
+Porter is different: follow the assigned stops and interact with each while carrying its sealed cargo. The final assigned board pays automatically. Receipt and return tasks end at their issuer; ordinary deliveries do not need an extra journey back. Your temporary Delivery Compass retargets after each stop and disappears when the task ends. Xaero's Minimap can also display the current destination waypoint, controlled by the client `ui.porter_xaero_waypoints` setting.
 
 The reward shown on an accepted task is saved with it. A later currency or reward edit does not change that accepted payout.

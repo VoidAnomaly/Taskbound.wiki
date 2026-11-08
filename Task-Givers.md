@@ -2,6 +2,12 @@
 
 A task giver is a guild on the board and journal. It connects reputation, categories, and reward pools. Adding one does not create an NPC, villager profession, or village building.
 
+## Default catalog selection
+
+Farmer retains the released guild ID `taskbound:gathering`; its new category and template paths use `farmer/`. Keep that giver ID to preserve existing reputation. Porter uses `taskbound:porter`.
+
+Default variant `conditions.catalog_profile` selects `vanilla_angler` or `starcatcher`, shared `farmer` tasks, `farmer_base` or `farmersdelight` replacements, and `porter`. `always` opts custom content into ordinary availability; explicit `retired_gathering` suppresses an offer. The default Farmer giver selects new categories, while customized givers that retain old Gathering category references can still offer those tasks. Merge customized category lists deliberately when adopting the Farmer catalog. Changing categories or a profile does not remove saved accepted tasks. Replacement finale variants share `completion_group` to prevent repeated one-time payouts by swapping optional mods; retain those keys when editing the supplied alternatives.
+
 ## Add a task giver
 
 Create `config/taskbound/data/mytasks/task_givers/watch.json`:
